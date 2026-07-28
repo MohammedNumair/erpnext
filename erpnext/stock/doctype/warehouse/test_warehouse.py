@@ -40,6 +40,34 @@ class TestWarehouse(ERPNextTestSuite):
 		wh = frappe.get_doc(doctype="Warehouse", warehouse_name=warehouse_name, company=company).insert()
 		self.assertIn(warehouse_name, wh.name)
 
+	def test_rename(self):
+		warehouse = frappe.get_doc("Warehouse", create_warehouse("_Test Warehouse To Rename"))
+		old_name = warehouse.name
+
+		new_name = frappe.rename_doc("Warehouse", old_name, "_Test Renamed Warehouse")
+
+		self.assertEqual(new_name, "_Test Renamed Warehouse - _TC")
+		self.assertEqual(
+			frappe.db.get_value("Warehouse", new_name, "warehouse_name"), "_Test Renamed Warehouse"
+		)
+		self.assertFalse(frappe.db.exists("Warehouse", old_name))
+
+	def test_rename_group_warehouse(self):
+		group = frappe.get_doc(
+			"Warehouse",
+			create_warehouse("_Test Warehouse Group To Rename", {"is_group": 1}),
+		)
+		child = create_warehouse(
+			"_Test Child Of Renamed Warehouse",
+			{"parent_warehouse": group.name},
+		)
+
+		new_name = frappe.rename_doc("Warehouse", group.name, "_Test Renamed Warehouse Group")
+
+		self.assertEqual(new_name, "_Test Renamed Warehouse Group - _TC")
+		self.assertEqual(frappe.db.get_value("Warehouse", child, "parent_warehouse"), new_name)
+		self.assertEqual(frappe.db.get_value("Warehouse", child, "old_parent"), new_name)
+
 	def test_unlinking_warehouse_from_item_defaults(self):
 		company = "_Test Company"
 

@@ -1,6 +1,7 @@
 {
  "actions": [],
  "allow_import": 1,
+ "allow_rename": 1,
  "creation": "2023-05-29 13:02:17.121296",
  "default_view": "Tree",
  "description": "A logical Warehouse against which stock entries are made.",

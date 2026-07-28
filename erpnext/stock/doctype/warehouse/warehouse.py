@@ -60,6 +60,20 @@ class Warehouse(NestedSet):
 
 		self.name = self.warehouse_name
 
+	def before_rename(self, old_name, new_name, merge=False):
+		from erpnext import encode_company_abbr
+
+		new_name = encode_company_abbr(new_name, self.company)
+		super().before_rename(old_name, new_name, merge)
+		return new_name
+
+	def after_rename(self, old_name, new_name, merge=False):
+		super().after_rename(old_name, new_name, merge)
+
+		if not merge:
+			warehouse_name = new_name.rsplit(" - ", 1)[0]
+			self.db_set("warehouse_name", warehouse_name)
+
 	def onload(self):
 		if self.company and cint(frappe.db.get_value("Company", self.company, "enable_perpetual_inventory")):
 			account = self.account or get_warehouse_account(self)
